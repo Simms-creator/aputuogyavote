@@ -1,0 +1,32 @@
+{
+  "title": "Blank Project (fork) (fork) (fork)",
+  "description": "",
+  "head": "<meta charset=\"UTF-8\" />\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\" />",
+  "htmlAttrs": "lang=\"en\" class=\"\"",
+  "tags": [],
+  "activeEditor": "markup",
+  "markup": {
+    "language": "html",
+    "content": "<!DOCTYPE html>\n<html>\n<head>\n<meta charset=\"UTF-8\">\n<title>School Voting System</title>\n<script src=\"https://cdn.jsdelivr.net/npm/chart.js\"></script>\n<style>\nbody { font-family: Arial; text-align:center; background:#eef2f5; }\n.container { background:white; padding:20px; margin:30px auto; width:400px; border-radius:10px; box-shadow:0 0 15px gray; }\nbutton { padding:10px 15px; margin:10px; font-size:16px; cursor:pointer; border-radius:5px; border:none; color:white; }\nbutton.godsway { background:#4CAF50; }\nbutton.simms { background:#2196F3; }\nbutton.nuamah { background:#f44336; }\ninput { padding:10px; margin:10px; width:80%; border-radius:5px; }\nh1,h2 { color:#333; }\n.candidate-img { width:100px; border-radius:50%; margin-bottom:10px; }\ncanvas { margin-top:20px; }\n</style>\n</head>\n<body>\n<div class=\"container\">\n<h1>Student Election Voting System</h1>\n\n<h2>Enter Voter ID</h2>\n<input type=\"text\" id=\"voterId\" placeholder=\"Enter your ID\">\n<button onclick=\"startVote()\">Start Voting</button>\n\n<div id=\"voteArea\" style=\"display:none\">\n<h2>Select Candidate</h2>\n\n<div>\n<img src=\"https://i.imgur.com/1Q9Z1ZP.png\" class=\"candidate-img\" alt=\"Godsway\">\n<br>\n<button class=\"godsway\" onclick=\"vote('Godsway')\">Godsway</button>\n</div>\n\n<div>\n<img src=\"https://i.imgur.com/NxJhS3S.png\" class=\"candidate-img\" alt=\"Simms\">\n<br>\n<button class=\"simms\" onclick=\"vote('Simms')\">Simms</button>\n</div>\n\n<div>\n<img src=\"https://i.imgur.com/2dXy3oi.png\" class=\"candidate-img\" alt=\"Nuamah\">\n<br>\n<button class=\"nuamah\" onclick=\"vote('Nuamah')\">Nuamah</button>\n</div>\n</div>\n\n<h2>Results</h2>\n<canvas id=\"voteChart\" width=\"300\" height=\"200\"></canvas>\n\n<button onclick=\"sendResults()\">Send Results to WhatsApp</button>\n</div>\n\n<script>\nlet currentVoter = \"\";\nlet voteChart;\n\nasync function startVote() {\n    const id = document.getElementById(\"voterId\").value.trim();\n    if(!id){ alert(\"Enter a valid Voter ID\"); return; }\n    currentVoter = id;\n    document.getElementById(\"voteArea\").style.display = \"block\";\n\n    // Check if already voted\n    const response = await fetch(\"/checkVoter\",{\n        method:\"POST\",\n        headers:{ \"Content-Type\":\"application/json\" },\n        body: JSON.stringify({ voterId:id })\n    });\n    const data = await response.json();\n    if(data.alreadyVoted){ \n        alert(\"You already voted!\");\n        currentVoter=\"\"; \n        document.getElementById(\"voteArea\").style.display=\"none\";\n    }\n}\n\nasync function vote(candidate){\n    if(!currentVoter) return;\n    await fetch(\"/vote\",{\n        method:\"POST\",\n        headers:{\"Content-Type\":\"application/json\"},\n        body: JSON.stringify({ candidate, voterId: currentVoter })\n    });\n    currentVoter=\"\";\n    document.getElementById(\"voterId\").value=\"\";\n    document.getElementById(\"voteArea\").style.display=\"none\";\n    updateChart();\n}\n\nasync function getVotes(){\n    const res = await fetch(\"/results\");\n    return await res.json();\n}\n\nasync function updateChart(){\n    const votes = await getVotes();\n    if(!voteChart){\n        const ctx = document.getElementById('voteChart').getContext('2d');\n        voteChart = new Chart(ctx,{\n            type:'bar',\n            data:{\n                labels:['Godsway','Simms','Nuamah'],\n                datasets:[{\n                    label:'Votes',\n                    data:[votes.Godsway,votes.Simms,votes.Nuamah],\n                    backgroundColor:['#4CAF50','#2196F3','#f44336']\n                }]\n            },\n            options:{ scales:{ y:{ beginAtZero:true, precision:0 } }, plugins:{ legend:{ display:false } } }\n        });\n    }else{\n        voteChart.data.datasets[0].data = [votes.Godsway,votes.Simms,votes.Nuamah];\n        voteChart.update();\n    }\n}\n\nasync function sendResults(){\n    await fetch(\"/sendResults\",{ method:\"POST\" });\n    alert(\"Results sent to WhatsApp!\");\n}\n\nupdateChart();\n</script>\n</body>\n</html>"
+  },
+  "style": {
+    "language": "css",
+    "content": ""
+  },
+  "script": {
+    "language": "javascript",
+    "content": ""
+  },
+  "stylesheets": [],
+  "scripts": [],
+  "cssPreset": "",
+  "processors": [],
+  "customSettings": {},
+  "imports": {},
+  "types": {},
+  "tests": {
+    "language": "typescript",
+    "content": ""
+  },
+  "version": "48"
+}

@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en" class=""><head><script>window.livecodes = window.livecodes || {};</script><title>Blank Project (fork) (fork) (fork)</title><meta name="title" content="Blank Project (fork) (fork) (fork)"><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0"><link rel="stylesheet" href="./style.css"><script src="https://cdn.jsdelivr.net/npm/es-module-shims@1.10.0/dist/es-module-shims.js" async=""></script><script type="importmap">{
+  "imports": {}
+}</script></head><body>
+
+
+<meta charset="UTF-8">
+<title>School Voting System</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+body { font-family: Arial; text-align:center; background:#eef2f5; }
+.container { background:white; padding:20px; margin:30px auto; width:400px; border-radius:10px; box-shadow:0 0 15px gray; }
+button { padding:10px 15px; margin:10px; font-size:16px; cursor:pointer; border-radius:5px; border:none; color:white; }
+button.godsway { background:#4CAF50; }
+button.simms { background:#2196F3; }
+button.nuamah { background:#f44336; }
+input { padding:10px; margin:10px; width:80%; border-radius:5px; }
+h1,h2 { color:#333; }
+.candidate-img { width:100px; border-radius:50%; margin-bottom:10px; }
+canvas { margin-top:20px; }
+</style>
+
+
+<div class="container">
+<h1>Student Election Voting System</h1>
+
+<h2>Enter Voter ID</h2>
+<input type="text" id="voterId" placeholder="Enter your ID">
+<button onclick="startVote()">Start Voting</button>
+
+<div id="voteArea" style="display:none">
+<h2>Select Candidate</h2>
+
+<div>
+<img src="https://i.imgur.com/1Q9Z1ZP.png" class="candidate-img" alt="Godsway">
+<br>
+<button class="godsway" onclick="vote('Godsway')">Godsway</button>
+</div>
+
+<div>
+<img src="https://i.imgur.com/NxJhS3S.png" class="candidate-img" alt="Simms">
+<br>
+<button class="simms" onclick="vote('Simms')">Simms</button>
+</div>
+
+<div>
+<img src="https://i.imgur.com/2dXy3oi.png" class="candidate-img" alt="Nuamah">
+<br>
+<button class="nuamah" onclick="vote('Nuamah')">Nuamah</button>
+</div>
+</div>
+
+<h2>Results</h2>
+<canvas id="voteChart" width="300" height="200"></canvas>
+
+<button onclick="sendResults()">Send Results to WhatsApp</button>
+</div>
+
+<script>
+let currentVoter = "";
+let voteChart;
+
+async function startVote() {
+    const id = document.getElementById("voterId").value.trim();
+    if(!id){ alert("Enter a valid Voter ID"); return; }
+    currentVoter = id;
+    document.getElementById("voteArea").style.display = "block";
+
+    // Check if already voted
+    const response = await fetch("/checkVoter",{
+        method:"POST",
+        headers:{ "Content-Type":"application/json" },
+        body: JSON.stringify({ voterId:id })
+    });
+    const data = await response.json();
+    if(data.alreadyVoted){ 
+        alert("You already voted!");
+        currentVoter=""; 
+        document.getElementById("voteArea").style.display="none";
+    }
+}
+
+async function vote(candidate){
+    if(!currentVoter) return;
+    await fetch("/vote",{
+        method:"POST",
+        headers:{"Content-Type":"application/json"},
+        body: JSON.stringify({ candidate, voterId: currentVoter })
+    });
+    currentVoter="";
+    document.getElementById("voterId").value="";
+    document.getElementById("voteArea").style.display="none";
+    updateChart();
+}
+
+async function getVotes(){
+    const res = await fetch("/results");
+    return await res.json();
+}
+
+async function updateChart(){
+    const votes = await getVotes();
+    if(!voteChart){
+        const ctx = document.getElementById('voteChart').getContext('2d');
+        voteChart = new Chart(ctx,{
+            type:'bar',
+            data:{
+                labels:['Godsway','Simms','Nuamah'],
+                datasets:[{
+                    label:'Votes',
+                    data:[votes.Godsway,votes.Simms,votes.Nuamah],
+                    backgroundColor:['#4CAF50','#2196F3','#f44336']
+                }]
+            },
+            options:{ scales:{ y:{ beginAtZero:true, precision:0 } }, plugins:{ legend:{ display:false } } }
+        });
+    }else{
+        voteChart.data.datasets[0].data = [votes.Godsway,votes.Simms,votes.Nuamah];
+        voteChart.update();
+    }
+}
+
+async function sendResults(){
+    await fetch("/sendResults",{ method:"POST" });
+    alert("Results sent to WhatsApp!");
+}
+
+updateChart();
+</script>
+
+<script src="./script.js"></script></body></html>
